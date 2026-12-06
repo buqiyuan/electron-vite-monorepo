@@ -11,4 +11,4 @@ if (!isSingleInstance) {
   process.exit(0)
 }
 
-setupModules()
+void setupModules()

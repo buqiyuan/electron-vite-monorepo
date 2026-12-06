@@ -17,7 +17,9 @@ export const appConfig = {
   configFile: join(sessionDir, 'config.json'),
   /** Preload script file path */
   get preloadFilePath() {
-    return isPackaged ? join(import.meta.dirname, './preload/index.cjs') : join(import.meta.dirname, '../../preload/dist/index.cjs')
+    return isPackaged
+      ? join(import.meta.dirname, './preload/index.cjs')
+      : join(import.meta.dirname, '../../preload/dist/index.cjs')
   },
   /** Web resource base URL */
   get webBaseURL() {

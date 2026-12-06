@@ -1,59 +1,51 @@
 {
   "name": "electron-vite-monorepo",
-  "type": "module",
   "version": "0.0.0",
   "private": false,
-  "packageManager": "pnpm@10.18.3",
+  "license": "MIT",
   "author": {
     "name": "buqiyuan",
     "email": "1743369777@qq.com",
     "url": "https://github.com/buqiyuan"
   },
-  "license": "MIT",
   "repository": {
     "type": "git",
     "url": "https://github.com/buqiyuan/electron-vite-monorepo.git"
   },
-  "engines": {
-    "pnpm": ">=10.18.3",
-    "node": ">=22.20.0"
-  },
-  "volta": {
-    "node": "22.20.0",
-    "pnpm": "10.18.3"
-  },
+  "type": "module",
   "scripts": {
-    "dev": "tsx scripts/watch.ts --watch",
-    "start": "tsx scripts/watch.ts",
+    "dev": "vpx scripts/watch.ts --watch",
+    "start": "vpx scripts/watch.ts",
     "dev:pkg": "pnpm -F \"./packages/**\" dev",
     "build:pkg": "pnpm -F \"./packages/**\" build",
-    "build": "turbo run build",
-    "dev:p": "turbo run dev --parallel",
-    "compile": "pnpm build && turbo run compile",
+    "build": "vp run -r --cache build",
+    "dev:p": "vp run -r --parallel --filter \"!electron-vite-monorepo\" dev",
     "pack:dev": "pnpm run build && pnpm -F electron-main run pack:dev",
     "pack:prod": "pnpm run build && pnpm -F electron-main run pack:prod",
-    "postinstall": "npm run build:pkg",
-    "lint": "turbo run lint",
-    "lint:fix": "eslint . --fix",
+    "postinstall": "pnpm run build:pkg",
+    "prepare": "vp config --no-agent",
+    "lint": "vp lint",
+    "lint:fix": "vp lint --fix",
+    "check": "vp check",
+    "typecheck": "vp run -r typecheck",
+    "test": "vp test",
     "clean:cache": "pnpx rimraf node_modules/.cache/ && pnpx rimraf node_modules/.vite",
     "clean:lib": "pnpx rimraf --glob node_modules **/node_modules",
     "reinstall": "pnpx rimraf pnpm-lock.yaml && pnpm clean:lib"
   },
   "devDependencies": {
-    "@antfu/eslint-config": "^7.7.0",
-    "@dotenvx/dotenvx": "^1.52.0",
-    "@types/node": "^25.3.5",
-    "@unocss/eslint-plugin": "^66.6.6",
-    "axios": "^1.13.6",
+    "@dotenvx/dotenvx": "^2.38.2",
+    "@types/node": "catalog:",
+    "axios": "catalog:",
     "cross-env": "^10.1.0",
-    "eslint": "10.0.2",
-    "eslint-plugin-format": "^2.0.1",
-    "lint-staged": "^16.3.2",
-    "rimraf": "6.1.3",
-    "simple-git-hooks": "^2.13.1",
-    "tsx": "^4.21.0",
-    "turbo": "^2.8.13",
-    "vite": "^7.3.1",
-    "vite-plugin-dts": "^4.5.4"
-  }
+    "rimraf": "^6.1.4",
+    "vite": "catalog:",
+    "vite-plugin-dts": "catalog:",
+    "vite-plus": "catalog:"
+  },
+  "engines": {
+    "node": ">=22.22.1",
+    "pnpm": ">=12.26.0"
+  },
+  "packageManager": "pnpm@12.26.0"
 }

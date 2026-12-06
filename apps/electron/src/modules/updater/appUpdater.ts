@@ -6,7 +6,14 @@ import type { AppUpdateState, UpdaterStatus } from './types'
 
 const { autoUpdater } = electronUpdater
 const DEV_UPDATE_CONFIG = join(import.meta.dirname, '../dev-app-update.yml')
-const TIMESTAMP_STATUSES: UpdaterStatus[] = ['checking', 'available', 'downloading', 'downloaded', 'not-available', 'error']
+const TIMESTAMP_STATUSES: UpdaterStatus[] = [
+  'checking',
+  'available',
+  'downloading',
+  'downloaded',
+  'not-available',
+  'error',
+]
 
 class AppUpdater {
   private state: AppUpdateState = { status: 'idle' }
@@ -61,7 +68,11 @@ class AppUpdater {
   /** Manually trigger an update check */
   async checkForUpdates(): Promise<AppUpdateState> {
     if (!this.canCheckUpdates()) {
-      this.setState({ status: 'error', error: 'No update feed configured for the current runtime', progress: undefined })
+      this.setState({
+        status: 'error',
+        error: 'No update feed configured for the current runtime',
+        progress: undefined,
+      })
       return this.state
     }
 
@@ -69,12 +80,12 @@ class AppUpdater {
       return this.checkingPromise
     }
 
-    this.checkingPromise = autoUpdater.checkForUpdates()
+    this.checkingPromise = autoUpdater
+      .checkForUpdates()
       .then((result) => {
         if (result?.updateInfo && this.isNewerVersion(result.updateInfo.version)) {
           this.setState({ status: 'available', info: result.updateInfo })
-        }
-        else {
+        } else {
           this.setState({ status: 'not-available', info: result?.updateInfo, progress: undefined })
         }
 
@@ -111,8 +122,11 @@ class AppUpdater {
       return true
     }
 
-    return this.state.info !== undefined && this.isNewerVersion(this.state.info.version)
-      && (this.state.status === 'available' || this.state.status === 'downloading')
+    return (
+      this.state.info !== undefined &&
+      this.isNewerVersion(this.state.info.version) &&
+      (this.state.status === 'available' || this.state.status === 'downloading')
+    )
   }
 
   /** Download (if necessary) and restart to install */
@@ -136,14 +150,18 @@ class AppUpdater {
     try {
       const current = app.getVersion()
       return this.normalizeVersion(targetVersion) > this.normalizeVersion(current)
-    }
-    catch {
+    } catch {
       return targetVersion !== app.getVersion()
     }
   }
 
   private normalizeVersion(version: string): number {
-    return Number(version.split('.').map(part => part.padStart(2, '0')).join(''))
+    return Number(
+      version
+        .split('.')
+        .map((part) => part.padStart(2, '0'))
+        .join(''),
+    )
   }
 
   private setState(partial: Partial<AppUpdateState>) {

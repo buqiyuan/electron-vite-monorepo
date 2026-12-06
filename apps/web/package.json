@@ -1,25 +1,24 @@
 {
   "name": "electron-web",
-  "type": "module",
   "version": "0.0.0",
   "private": true,
+  "type": "module",
   "scripts": {
-    "dev": "vite",
-    "build": "vue-tsc -b && vite build",
-    "preview": "vite preview"
+    "dev": "vp dev",
+    "build": "vue-tsc -b && vp build",
+    "typecheck": "vue-tsc -b",
+    "preview": "vp preview"
   },
   "dependencies": {
-    "vue": "^3.5.29"
+    "vue": "^3.5.47"
   },
   "devDependencies": {
     "@repo/electron-preload": "workspace:*",
     "@repo/shared-types": "workspace:*",
-    "@vitejs/plugin-vue": "^6.0.4",
+    "@vitejs/plugin-vue": "^6.1.1",
     "typescript": "catalog:",
-    "unplugin-auto-import": "^21.0.0",
-    "unplugin-vue-components": "^31.0.0",
     "vite": "catalog:",
-    "vite-plugin-vue-devtools": "^8.0.7",
-    "vue-tsc": "^3.2.5"
+    "vite-plus": "catalog:",
+    "vue-tsc": "~3.3.14"
   }
 }

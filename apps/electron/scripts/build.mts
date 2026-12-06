@@ -21,7 +21,7 @@ const copySyncOptions: CopySyncOptions = {
   /**
    * Filter out source map files
    */
-  filter: src => !src.endsWith('.map') && !src.endsWith('.d.ts'),
+  filter: (src) => !src.endsWith('.map') && !src.endsWith('.d.ts'),
 }
 
 cpSync(path.join(workDir, '../web/dist'), path.join(workDir, './dist/web'), copySyncOptions)
@@ -31,7 +31,7 @@ const options: Configuration = {
   appId,
   productName: appName,
   copyright: appName,
-  // eslint-disable-next-line no-template-curly-in-string
+  // oxlint-disable-next-line no-template-curly-in-string
   artifactName: '${productName}_${arch}_${version}.${ext}',
   asar: true,
   extraMetadata: {
@@ -43,10 +43,7 @@ const options: Configuration = {
     output: '../../out',
     buildResources: 'buildResources',
   },
-  files: [
-    'dist',
-    'resources',
-  ],
+  files: ['dist', 'resources'],
   protocols: {
     name: 'ElectronApp Example',
     schemes: ['electronapp'],
@@ -67,7 +64,8 @@ const options: Configuration = {
     target: [
       {
         target: 'nsis',
-        arch: ['ia32', 'x64'],
+        // Electron 44 起不再发布 Windows ia32。
+        arch: ['x64'],
       },
     ],
   },

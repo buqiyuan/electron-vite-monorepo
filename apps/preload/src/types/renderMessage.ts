@@ -5,9 +5,9 @@ type SoftConfig = Record<string, any>
 
 export interface RenderMessage {
   /** Get username by ID */
-  'getUsernameById': (userID: number) => string
+  getUsernameById: (userID: number) => string
   /** Get system information */
-  'getOsInfo': () => string
+  getOsInfo: () => string
   /** APP: Get application version */
   'app:getAppVersion': () => string
   /** APP: Set system theme */

@@ -7,10 +7,8 @@ const baseUrl = isProd ? '/electron-vite-monorepo' : ''
 export default defineConfig({
   base: baseUrl,
   title: 'Electron Vite Monorepo',
-  description: 'Electron Turborepo monorepo with Vue, Vite boilerplate',
-  head: [
-    ['link', { rel: 'icon', type: 'image/svg+xml', href: `${baseUrl}/logo.svg` }],
-  ],
+  description: 'Electron monorepo with Vue and Vite+',
+  head: [['link', { rel: 'icon', type: 'image/svg+xml', href: `${baseUrl}/logo.svg` }]],
   themeConfig: {
     // https://vitepress.dev/reference/default-theme-config
     nav: [
@@ -28,8 +26,6 @@ export default defineConfig({
       },
     ],
 
-    socialLinks: [
-      { icon: 'github', link: 'https://github.com/buqiyuan/electron-vite-monorepo' },
-    ],
+    socialLinks: [{ icon: 'github', link: 'https://github.com/buqiyuan/electron-vite-monorepo' }],
   },
 })

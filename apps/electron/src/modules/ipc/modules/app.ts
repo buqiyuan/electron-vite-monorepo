@@ -1,4 +1,3 @@
-import type { Config } from 'electron'
 import { app, BrowserWindow, nativeTheme, shell } from 'electron'
 import type { IPCMainInstance } from '/@/modules/ipc/types'
 import { appConfig } from '/@/constants'
@@ -16,27 +15,27 @@ export function setupAppIpc(ipcMain: IPCMainInstance) {
   })
 
   /** Get the current application version */
-  ipcMain.on('app:getAppVersion', (event) => {
+  ipcMain.on('app:getAppVersion', (_event) => {
     return app.getVersion()
   })
 
   /** Update the system theme */
-  ipcMain.on('app:setSystemTheme', (event, theme) => {
+  ipcMain.on('app:setSystemTheme', (_event, theme) => {
     nativeTheme.themeSource = theme
   })
 
   /** Persist user preferences */
-  ipcMain.on('app:saveSoftConfig', (event, config) => {
+  ipcMain.on('app:saveSoftConfig', (_event, config) => {
     Object.assign(store.store, config)
   })
 
   /** Read user preferences */
-  ipcMain.on('app:getSoftConfig', (event) => {
-    return { ...store }
+  ipcMain.on('app:getSoftConfig', (_event) => {
+    return { ...store.store }
   })
 
   /** Trigger an app update check */
-  ipcMain.on('app:checkForUpdates', (event) => {
+  ipcMain.on('app:checkForUpdates', (_event) => {
     return appUpdater.checkForUpdates()
   })
 
@@ -46,38 +45,35 @@ export function setupAppIpc(ipcMain: IPCMainInstance) {
   })
 
   /** Trigger a web bundle update check */
-  ipcMain.on('app:checkWebForUpdates', (event) => {
+  ipcMain.on('app:checkWebForUpdates', (_event) => {
     return webUpdater.checkForUpdates()
   })
 
   /** Report if an update is already available */
-  ipcMain.on('app:hasUpdate', (event) => {
+  ipcMain.on('app:hasUpdate', (_event) => {
     return appUpdater.hasUpdate()
   })
 
   /** Install the downloaded update */
-  ipcMain.on('app:quitAndInstall', async (event, info) => {
+  ipcMain.on('app:quitAndInstall', async (_event, info) => {
     if (info.type === 'app') {
-      appUpdater.upgradeNow()
-    }
-    else if (info.type === 'web') {
+      await appUpdater.upgradeNow()
+    } else if (info.type === 'web') {
       await webUpdater.upgradeNow()
     }
   })
   /** Reveal the log directory */
-  ipcMain.on('app:showLogDir', (event) => {
-    shell.openPath(appConfig.logsDir)
+  ipcMain.on('app:showLogDir', (_event) => {
+    void shell.openPath(appConfig.logsDir)
   })
   /** Toggle the macOS traffic lights */
-  ipcMain.on('app:showHideTrafficLight', (event, show) => {
+  ipcMain.on('app:showHideTrafficLight', (_event, show) => {
     getMainWindow()?.setWindowButtonVisibility?.(show)
   })
 
   /** Check whether the sender belongs to the main window */
   ipcMain.on('app:isMainWindow', (event) => {
-    return (
-      getMainWindow()?.id === BrowserWindow.fromWebContents(event.sender)?.id
-    )
+    return getMainWindow()?.id === BrowserWindow.fromWebContents(event.sender)?.id
   })
 
   /** Bring the window hosting the current WebContents to front */
@@ -86,7 +82,7 @@ export function setupAppIpc(ipcMain: IPCMainInstance) {
     win?.show()
   })
   /** Return the GPU feature summary */
-  ipcMain.on('app:getGPUFeatureStatus', (event) => {
+  ipcMain.on('app:getGPUFeatureStatus', (_event) => {
     return app.getGPUFeatureStatus()
   })
 }

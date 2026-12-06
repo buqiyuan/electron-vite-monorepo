@@ -57,7 +57,7 @@ export function updateSoftConfig(config: Partial<SoftConfig>): SoftConfig {
     if (value === undefined) {
       continue
     }
-    store.set(key as keyof SoftConfig, value as SoftConfig[keyof SoftConfig])
+    store.set(key, value)
   }
   return store.store
 }

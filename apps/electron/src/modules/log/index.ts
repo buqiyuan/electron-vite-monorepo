@@ -1,12 +1,10 @@
 import type { LevelOption } from 'electron-log'
-import { readdirSync, renameSync } from 'node:fs'
 import { readdir, rm, stat } from 'node:fs/promises'
-import { join, parse } from 'node:path'
+import { join } from 'node:path'
 import { format } from 'date-fns'
 import { app } from 'electron'
 import log from 'electron-log/main'
-import { appConfig } from '/@/constants'
-import { appCliStartArgs, isPackaged } from '/@/constants/'
+import { appCliStartArgs, appConfig, isPackaged } from '/@/constants'
 
 export function setupLog() {
   // Capture renderer process logs through IPC
@@ -52,7 +50,7 @@ export function setupLog() {
 
   Object.assign(console, log.functions)
   log.errorHandler.startCatching()
-  cleanupOldLogs()
+  void cleanupOldLogs()
 }
 
 /**
@@ -81,26 +79,7 @@ async function cleanupOldLogs() {
           })
       }
     })
-  }
-  catch (error) {
+  } catch (error) {
     log.error('Failed to read log directory:', error)
   }
-}
-
-function getMaxLogCount(logDir: string, logFileName: string) {
-  const logFiles = readdirSync(logDir)
-  const logFilePattern = new RegExp(`${logFileName}\\.old\\.(\\d+)\\.log$`)
-  let maxCount = 0
-
-  logFiles.forEach((file) => {
-    const match = file.match(logFilePattern)
-    if (match && match[1]) {
-      const count = Number.parseInt(match[1], 10)
-      if (count > maxCount) {
-        maxCount = count
-      }
-    }
-  })
-
-  return maxCount
 }

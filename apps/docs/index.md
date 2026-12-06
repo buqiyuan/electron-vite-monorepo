@@ -5,7 +5,7 @@ layout: home
 hero:
   name: "Electron Vite Monorepo"
   text: ""
-  tagline: Electron Turborepo monorepo with Vue, Vite boilerplate
+  tagline: Electron monorepo with Vue and Vite+
   image:
     src: /vite.png
     alt: VitePress

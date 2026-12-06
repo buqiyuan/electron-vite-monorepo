@@ -2,7 +2,7 @@ import type { AppUpdateState } from '@repo/shared-types/updater'
 
 export interface MainMessage {
   /** Broadcast when a new user joins */
-  'newUserJoin': (userID: number) => string
+  newUserJoin: (userID: number) => string
   /** Pushes update status to the renderer */
   'app:updateState': (state: AppUpdateState) => void
   /** OAuth login callback payload */

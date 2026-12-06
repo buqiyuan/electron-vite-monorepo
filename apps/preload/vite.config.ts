@@ -1,5 +1,7 @@
 import { join } from 'node:path'
 import dts from 'vite-plugin-dts'
+// vite-plus 不导出 UserConfig，类型增强必须继续挂在上游 vite 模块上。
+// oxlint-disable-next-line vite-plus/prefer-vite-plus-imports
 import type { UserConfig } from 'vite'
 import { chrome } from '../electron/.electron-vendors.cache.json'
 
@@ -24,8 +26,7 @@ const config: UserConfig = {
     rollupOptions: {
       external: ['electron'],
       output: {
-        // ESM preload scripts must have the .mjs extension
-        // https://www.electronjs.org/docs/latest/tutorial/esm#esm-preload-scripts-must-have-the-mjs-extension
+        // 预加载脚本按 CommonJS 产物加载，扩展名必须是 .cjs。
         entryFileNames: '[name].cjs',
       },
     },

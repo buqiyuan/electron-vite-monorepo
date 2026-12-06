@@ -3,9 +3,13 @@
 import type { ChildProcess } from 'node:child_process'
 import type { LogLevel, ViteDevServer } from 'vite'
 import { spawn } from 'node:child_process'
+import { createRequire } from 'node:module'
 import path from 'node:path'
 import { build, createServer } from 'vite'
-import electronPath from '../apps/electron/node_modules/electron'
+
+// Electron 44 的类型声明是脚本文件，不能当模块导入。这里只要可执行文件路径。
+const require = createRequire(import.meta.url)
+const electronPath = require('../apps/electron/node_modules/electron') as string
 
 /** @type 'production' | 'development'' */
 const mode = (process.env.MODE = process.env.MODE || 'development')
@@ -14,11 +18,14 @@ const logLevel: LogLevel = 'warn'
 
 const argv = process.argv.slice(2)
 // 解析命令行参数
-const args = argv.reduce((acc, arg) => {
-  const [key, value] = arg.split('=')
-  acc[key] = value
-  return acc
-}, {} as Record<string, string>)
+const args = argv.reduce(
+  (acc, arg) => {
+    const [key, value] = arg.split('=')
+    acc[key] = value
+    return acc
+  },
+  {} as Record<string, string>,
+)
 
 /**
  * 设置`main`包的监听器
@@ -30,6 +37,10 @@ function setupMainPackageWatcher({ resolvedUrls }: ViteDevServer) {
   process.env.VITE_DEV_SERVER_URL = resolvedUrls?.local[0]
 
   let electronApp: ChildProcess | null = null
+  /** 子进程退出时结束开发脚本。用同一个函数引用，才能在重启前摘掉监听。 */
+  const stopDevScript = () => {
+    process.exit()
+  }
 
   return build({
     mode,
@@ -48,7 +59,7 @@ function setupMainPackageWatcher({ resolvedUrls }: ViteDevServer) {
         writeBundle() {
           /** 如果进程已存在，则杀死electron */
           if (electronApp !== null) {
-            electronApp.removeListener('exit', process.exit)
+            electronApp.removeListener('exit', stopDevScript)
             electronApp.kill('SIGINT')
             electronApp = null
           }
@@ -66,15 +77,18 @@ function setupMainPackageWatcher({ resolvedUrls }: ViteDevServer) {
 
           electronApp.stderr?.on('data', (data) => {
             const str = data.toString()
-            const ignoreErrors = ['Secure coding is not enabled for restorable state', 'CoreText note: Client requested name']
-            if (ignoreErrors.some(err => str.includes(err))) {
+            const ignoreErrors = [
+              'Secure coding is not enabled for restorable state',
+              'CoreText note: Client requested name',
+            ]
+            if (ignoreErrors.some((err) => str.includes(err))) {
               return
             }
             console.log('\x1B[31m%s\x1B[0m', str)
           })
 
           /** 当应用程序退出时停止监听脚本 */
-          electronApp.addListener('exit', process.exit)
+          electronApp.addListener('exit', stopDevScript)
         },
       },
     ],
@@ -117,12 +131,12 @@ function setupPreloadPackageWatcher({ ws }: ViteDevServer) {
  * 因为{@link setupMainPackageWatcher}和{@link setupPreloadPackageWatcher}
  * 依赖于开发服务器的属性
  */
-(async () => {
+void (async () => {
   const rendererWatchServer = await createServer({
     mode,
     logLevel,
     configFile: 'apps/web/vite.config.ts',
-  }).then(s => s.listen())
+  }).then((s) => s.listen())
 
   await setupPreloadPackageWatcher(rendererWatchServer)
   await setupMainPackageWatcher(rendererWatchServer)

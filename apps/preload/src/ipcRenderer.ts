@@ -21,28 +21,30 @@ export class IPCRenderer<
   ): Promise<Awaited<ReturnType<MessageType[T]>>> => {
     return new Promise((resolve, reject) => {
       // console.log("send", name, payload);
-      ipcRenderer.invoke(this.channel, {
-        name,
-        payload,
-      }).then((data) => {
-        if (data.type === 'success') {
-          return resolve(data.result)
-        }
-        else {
-          // If main process returns an error, display it in the UI
-          console.log(data.error)
-          return reject(data.error)
-        }
-      }).catch((err) => {
-        reject(err)
-      })
+      ipcRenderer
+        .invoke(this.channel, {
+          name,
+          payload,
+        })
+        .then((data) => {
+          if (data.type === 'success') {
+            return resolve(data.result)
+          } else {
+            // If main process returns an error, display it in the UI
+            console.log(data.error)
+            return reject(data.error)
+          }
+        })
+        .catch((err) => {
+          reject(err)
+        })
     })
   }
 
   on = <T extends keyof BackgroundMessageType>(
     name: T,
     fn: (...args: Parameters<BackgroundMessageType[T]>) => void,
-  ): () => void => {
+  ): (() => void) => {
     this.listeners[name] ??= []
 
     this.listeners[name].push(fn)
@@ -57,8 +59,8 @@ export class IPCRenderer<
   }
 
   private handleReceivingMessage(
-    event: IpcRendererEvent,
-    payloadData: { name: keyof BackgroundMessageType, payload: any },
+    _event: IpcRendererEvent,
+    payloadData: { name: keyof BackgroundMessageType; payload: any },
   ) {
     const { name, payload } = payloadData
 
