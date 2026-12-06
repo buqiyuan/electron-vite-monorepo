@@ -15,9 +15,9 @@ export async function notarizeMac(context: AfterPackContext) {
 
   const appName = context.packager.appInfo.productFilename
 
+  // @electron/notarize 3 只走 notarytool，不再接收 tool 字段。
   return await notarize({
     appPath: `${appOutDir}/${appName}.app`,
-    tool: 'notarytool',
     appleId: process.env.APPLE_ID!, // Apple developer account
     appleIdPassword: process.env.APPLE_PASSWORD!, // Apple developer password
     teamId: process.env.APPLE_TEAM_ID!, // Developer team ID

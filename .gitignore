@@ -33,8 +33,8 @@ yarn-error.log*
 .env.test.local
 .env.production.local
 
-# turbo
-.turbo
+# Vite+ 钩子调度器由 vp config 生成，项目自有钩子仍提交 .vite-hooks/pre-commit
+.vite-hooks/_
 
 # vitepress build output
 .vitepress/dist

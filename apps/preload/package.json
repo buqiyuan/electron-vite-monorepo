@@ -1,8 +1,12 @@
 {
   "name": "@repo/electron-preload",
-  "type": "commonjs",
   "version": "0.1.0",
   "private": true,
+  "files": [
+    "dist"
+  ],
+  "type": "commonjs",
+  "types": "./dist/index.d.ts",
   "exports": {
     ".": {
       "types": "./dist/index.d.ts",
@@ -16,24 +20,22 @@
     },
     "./dist/*": "./dist/*"
   },
-  "types": "./dist/index.d.ts",
-  "files": [
-    "dist"
-  ],
-  "engines": {
-    "node": ">=v16.13",
-    "npm": ">=8.1"
-  },
   "scripts": {
-    "build": "vite build",
+    "build": "vp build",
     "typecheck": "tsc --noEmit -p tsconfig.json",
     "postinstall": "pnpm run build"
   },
-  "peerDependencies": {
-    "electron": "^40.8.0"
-  },
   "devDependencies": {
     "@repo/shared-types": "workspace:*",
-    "vite-plugin-dts": "catalog:"
+    "typescript": "catalog:",
+    "vite": "catalog:",
+    "vite-plugin-dts": "catalog:",
+    "vite-plus": "catalog:"
+  },
+  "peerDependencies": {
+    "electron": "^44.12.1"
+  },
+  "engines": {
+    "node": ">=22.22.1"
   }
 }

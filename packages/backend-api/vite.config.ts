@@ -1,6 +1,6 @@
 // vite.config.js
 import { resolve } from 'node:path'
-import { defineConfig } from 'vite'
+import { defineConfig, lazyPlugins } from 'vite-plus'
 import dts from 'vite-plugin-dts'
 
 export default defineConfig({
@@ -14,5 +14,5 @@ export default defineConfig({
       external: ['axios'],
     },
   },
-  plugins: [dts({ rollupTypes: true })],
+  plugins: lazyPlugins(() => [dts({ bundleTypes: true })]),
 })

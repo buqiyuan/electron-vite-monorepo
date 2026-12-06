@@ -1,5 +1,3 @@
-# Vue 3 + TypeScript + Vite
+# electron-web
 
-This template should help get you started developing with Vue 3 and TypeScript in Vite. The template uses Vue 3 `<script setup>` SFCs, check out the [script setup docs](https://v3.vuejs.org/api/sfc-script-setup.html#sfc-script-setup) to learn more.
-
-Learn more about the recommended Project Setup and IDE Support in the [Vue Docs TypeScript Guide](https://vuejs.org/guide/typescript/overview.html#project-setup).
+渲染进程。开发、构建和类型检查都从仓库根目录跑：`pnpm dev`、`pnpm build`、`pnpm typecheck`。说明见 [根 README](../../README.zh-CN.md)。

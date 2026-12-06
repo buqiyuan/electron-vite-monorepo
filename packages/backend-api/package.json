@@ -2,9 +2,12 @@
   "name": "@roxy/backend-api",
   "version": "1.0.0",
   "description": "",
-  "author": "",
-  "license": "ISC",
   "keywords": [],
+  "license": "ISC",
+  "author": "",
+  "main": "./dist/index.js",
+  "module": "./dist/index.mjs",
+  "types": "./dist/index.d.ts",
   "exports": {
     ".": {
       "types": "./dist/index.d.ts",
@@ -12,20 +15,21 @@
       "require": "./dist/index.js"
     }
   },
-  "main": "./dist/index.js",
-  "module": "./dist/index.mjs",
-  "types": "./dist/index.d.ts",
   "scripts": {
-    "dev": "vite build --watch",
-    "build": "vite build",
-    "openapi": "pnpx tsx openapi.config.ts && npm run build"
+    "dev": "vp build --watch",
+    "build": "vp build",
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "openapi": "vpx openapi.config.ts && vp run build"
+  },
+  "devDependencies": {
+    "@microsoft/api-extractor": "^7.60.2",
+    "swagger-typescript-api": "13.15.0",
+    "typescript": "catalog:",
+    "vite": "catalog:",
+    "vite-plugin-dts": "catalog:",
+    "vite-plus": "catalog:"
   },
   "peerDependencies": {
     "axios": "catalog:"
-  },
-  "devDependencies": {
-    "swagger-typescript-api": "13.2.16",
-    "vite": "catalog:",
-    "vite-plugin-dts": "catalog:"
   }
 }

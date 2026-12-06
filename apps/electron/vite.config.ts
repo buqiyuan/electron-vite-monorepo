@@ -1,3 +1,5 @@
+// vite-plus 不导出 UserConfig，类型增强必须继续挂在上游 vite 模块上。
+// oxlint-disable-next-line vite-plus/prefer-vite-plus-imports
 import type { UserConfig } from 'vite'
 import { join } from 'node:path'
 import { node } from './.electron-vendors.cache.json'

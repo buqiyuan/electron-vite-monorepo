@@ -2,9 +2,13 @@
   "name": "@repo/vite-plugin",
   "version": "1.0.0",
   "description": "",
-  "author": "",
-  "license": "MIT",
   "keywords": [],
+  "license": "MIT",
+  "author": "",
+  "files": [
+    "dist"
+  ],
+  "main": "index.js",
   "exports": {
     ".": {
       "types": "./dist/index.d.ts",
@@ -13,18 +17,20 @@
     },
     "./dist/*": "./dist/*"
   },
-  "main": "index.js",
-  "files": [
-    "dist"
-  ],
   "scripts": {
-    "dev": "npx tsx watch ./src/index.ts"
+    "dev": "vpx --watch ./src/index.ts",
+    "typecheck": "tsc --noEmit -p tsconfig.json"
   },
   "dependencies": {
-    "javascript-obfuscator": "^4.1.1",
-    "terser": "^5.31.5"
+    "javascript-obfuscator": "^5.11.0",
+    "terser": "^5.51.4"
   },
   "devDependencies": {
-    "typescript": "^5.5.4"
+    "typescript": "catalog:",
+    "vite": "catalog:",
+    "vite-plus": "catalog:"
+  },
+  "peerDependencies": {
+    "vite": ">=7"
   }
 }

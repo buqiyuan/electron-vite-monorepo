@@ -1,7 +1,7 @@
-/* eslint-env node */
-
 import { join } from 'node:path'
 import vue from '@vitejs/plugin-vue'
+// vite-plus 不导出 UserConfig，类型增强必须继续挂在上游 vite 模块上。
+// oxlint-disable-next-line vite-plus/prefer-vite-plus-imports
 import type { UserConfig } from 'vite'
 import { chrome } from '../electron/.electron-vendors.cache.json'
 
@@ -34,9 +34,7 @@ const config: UserConfig = {
     emptyOutDir: true,
     reportCompressedSize: false,
   },
-  plugins: [
-    vue(),
-  ],
+  plugins: [vue()],
 }
 
 export default config

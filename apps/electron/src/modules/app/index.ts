@@ -30,21 +30,20 @@ export async function setupApp() {
     if (process.argv.length >= 2) {
       app.setAsDefaultProtocolClient(appProtocolName, process.execPath, [path.resolve(process.argv[1])])
     }
-  }
-  else {
+  } else {
     app.setAsDefaultProtocolClient(appProtocolName)
   }
 
-  app.on('second-instance', async (event, commandLine) => {
+  app.on('second-instance', async (_event, commandLine) => {
     console.log('commandLine', commandLine)
     await restoreOrCreateWindow()
     await dispatchDeepLink(commandLine.at(-1) || '', 'second-instance')
   })
 
   // Force external links to open in the system browser
-  app.on('web-contents-created', (e, webContents) => {
+  app.on('web-contents-created', (_event, webContents) => {
     webContents.setWindowOpenHandler(({ url }) => {
-      shell.openExternal(url)
+      void shell.openExternal(url)
       return { action: 'deny' }
     })
   })
@@ -73,13 +72,12 @@ export async function setupApp() {
     // Restore the main window
     await restoreOrCreateWindow()
     // Create the tray icon
-    createTray()
+    await createTray()
     // Handle deep links that arrived before the UI was ready
     await handleColdStart()
 
     console.log('setupApp done')
-  }
-  catch (error) {
+  } catch (error) {
     console.error('Failed create window:', error)
   }
 }
@@ -102,12 +100,11 @@ async function handleColdStart() {
   // On macOS, deep links received before ready do not trigger `open-url`, so
   // we must check argv as well to avoid missing them.
   try {
-    const startupUrl = process.argv.find(arg => arg.startsWith(`${appProtocolName}://`))
+    const startupUrl = process.argv.find((arg) => arg.startsWith(`${appProtocolName}://`))
     if (startupUrl) {
       await dispatchDeepLink(startupUrl, 'cold-start')
     }
-  }
-  catch (error) {
+  } catch (error) {
     console.error('Failed to handle protocol on cold start:', error)
   }
 }
@@ -130,25 +127,23 @@ async function handleColdStart() {
  */
 async function dispatchDeepLink(url: string, source: 'second-instance' | 'open-url' | 'cold-start') {
   try {
-    if (!url || !url.startsWith(`${appProtocolName}://`))
-      return
+    if (!url || !url.startsWith(`${appProtocolName}://`)) return
     console.log(`deep-link [${source}]:`, url)
     const searchParams = url.split('?')[1]
     if (url.includes(`${appProtocolName}://oauth2callback`)) {
-      ipcMain.send('oauth2:google-callback', `?${searchParams}`)
+      await ipcMain.send('oauth2:google-callback', `?${searchParams}`)
       console.log('oauth2callback:', source, url)
     }
     if (url.includes(`${appProtocolName}://inviteUser2project`)) {
-      ipcMain.send('invite:to-project', `?${searchParams}`)
+      await ipcMain.send('invite:to-project', `?${searchParams}`)
       console.log('inviteUser2project:', source, url)
     }
     if (url.includes(`${appProtocolName}://open-page`)) {
-      ipcMain.send('open:page', `?${searchParams}`)
+      await ipcMain.send('open:page', `?${searchParams}`)
       console.log('open-page:', source, url)
     }
     getMainWindow()?.show?.()
-  }
-  catch (error) {
+  } catch (error) {
     console.error('Failed to dispatch deep link:', source, error)
   }
 }

@@ -8,23 +8,27 @@ const appVersion = ref('0.0.0')
 const updateState = ref<AppUpdateState | null>(null)
 const isChecking = ref(false)
 const lastError = ref<string | null>(null)
-const timeline = ref<Array<{ label: string, at: number }>>([])
+const timeline = ref<Array<{ label: string; at: number }>>([])
 
 type StatusKey = AppUpdateState['status']
 type ReleaseNotesPayload = NonNullable<AppUpdateState['info']> extends { releaseNotes?: infer R } ? R : unknown
-const STATUS_META: Record<StatusKey, { label: string, tone: 'idle' | 'info' | 'positive' | 'warn' | 'danger', description: string }>
-  = {
-    'idle': { label: 'Standby', tone: 'idle', description: 'Update check not started' },
-    'checking': { label: 'Checking', tone: 'info', description: 'Requesting version from GitHub' },
-    'available': { label: 'Update Available', tone: 'positive', description: 'Found a version, preparing download' },
-    'downloading': { label: 'Downloading', tone: 'info', description: 'Fetching installer in background' },
-    'downloaded': { label: 'Download Complete', tone: 'positive', description: 'Installer ready, restart now' },
-    'not-available': { label: 'Up to Date', tone: 'idle', description: 'Already running latest version' },
-    'error': { label: 'Error', tone: 'danger', description: 'Check or download failed' },
-  }
+const STATUS_META: Record<
+  StatusKey,
+  { label: string; tone: 'idle' | 'info' | 'positive' | 'warn' | 'danger'; description: string }
+> = {
+  idle: { label: 'Standby', tone: 'idle', description: 'Update check not started' },
+  checking: { label: 'Checking', tone: 'info', description: 'Requesting version from GitHub' },
+  available: { label: 'Update Available', tone: 'positive', description: 'Found a version, preparing download' },
+  downloading: { label: 'Downloading', tone: 'info', description: 'Fetching installer in background' },
+  downloaded: { label: 'Download Complete', tone: 'positive', description: 'Installer ready, restart now' },
+  'not-available': { label: 'Up to Date', tone: 'idle', description: 'Already running latest version' },
+  error: { label: 'Error', tone: 'danger', description: 'Check or download failed' },
+}
 
 const statusMeta = computed(() => STATUS_META[updateState.value?.status ?? 'idle'])
-const hasUpdate = computed(() => ['available', 'downloading', 'downloaded'].includes(updateState.value?.status ?? 'idle'))
+const hasUpdate = computed(() =>
+  ['available', 'downloading', 'downloaded'].includes(updateState.value?.status ?? 'idle'),
+)
 const canInstall = computed(() => updateState.value?.status === 'downloaded')
 
 const progressPercent = computed(() => {
@@ -60,7 +64,7 @@ const packageSize = computed(() => {
 
 function rememberState(state: AppUpdateState) {
   updateState.value = state
-  lastError.value = state.status === 'error' ? state.error ?? 'Unknown error' : null
+  lastError.value = state.status === 'error' ? (state.error ?? 'Unknown error') : null
 
   if (state.status !== 'idle') {
     const marker = { label: STATUS_META[state.status].label, at: state.checkedAt ?? Date.now() }
@@ -76,35 +80,29 @@ async function bootstrap() {
     ])
     appVersion.value = version
     rememberState(initialState)
-  }
-  catch (error) {
+  } catch (error) {
     lastError.value = parseError(error)
   }
 }
 
 async function handleCheck() {
-  if (isChecking.value)
-    return
+  if (isChecking.value) return
   isChecking.value = true
   try {
     const state = await electronAPI.send('app:checkForUpdates')
     rememberState(state)
-  }
-  catch (error) {
+  } catch (error) {
     lastError.value = parseError(error)
-  }
-  finally {
+  } finally {
     isChecking.value = false
   }
 }
 
 async function handleInstall() {
-  if (!canInstall.value)
-    return
+  if (!canInstall.value) return
   try {
     await electronAPI.send('app:quitAndInstall', { type: 'app' })
-  }
-  catch (error) {
+  } catch (error) {
     lastError.value = parseError(error)
   }
 }
@@ -113,7 +111,12 @@ function handleShowLogs() {
   void electronAPI.send('app:showLogDir')
 }
 
-const absoluteFormatter = new Intl.DateTimeFormat('en-US', { month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit' })
+const absoluteFormatter = new Intl.DateTimeFormat('en-US', {
+  month: '2-digit',
+  day: '2-digit',
+  hour: '2-digit',
+  minute: '2-digit',
+})
 const relativeFormatter = new Intl.RelativeTimeFormat('en-US', { numeric: 'auto' })
 
 function formatClock(timestamp: number) {
@@ -123,18 +126,15 @@ function formatClock(timestamp: number) {
 function formatRelative(timestamp: number) {
   const diffMs = timestamp - Date.now()
   const minutes = Math.round(diffMs / 60000)
-  if (Math.abs(minutes) < 60)
-    return relativeFormatter.format(minutes, 'minute')
+  if (Math.abs(minutes) < 60) return relativeFormatter.format(minutes, 'minute')
   const hours = Math.round(diffMs / 3600000)
-  if (Math.abs(hours) < 24)
-    return relativeFormatter.format(hours, 'hour')
+  if (Math.abs(hours) < 24) return relativeFormatter.format(hours, 'hour')
   const days = Math.round(diffMs / 86400000)
   return relativeFormatter.format(days, 'day')
 }
 
 function formatBytes(bytes: number) {
-  if (bytes === 0)
-    return '0 B'
+  if (bytes === 0) return '0 B'
   const units = ['B', 'KB', 'MB', 'GB']
   const index = Math.min(units.length - 1, Math.floor(Math.log(bytes) / Math.log(1024)))
   const value = bytes / 1024 ** index
@@ -142,24 +142,22 @@ function formatBytes(bytes: number) {
 }
 
 function formatReleaseNotes(notes: ReleaseNotesPayload | undefined) {
-  if (!notes)
-    return ''
-  if (typeof notes === 'string')
-    return notes.replace(/\n/g, '<br>')
+  if (!notes) return ''
+  if (typeof notes === 'string') return notes.replace(/\n/g, '<br>')
   if (Array.isArray(notes)) {
-    return notes.map((item) => {
-      if (typeof item === 'string')
-        return item
-      const title = item.version ? `<strong>${item.version}</strong>` : ''
-      return `${title}${item.note ?? ''}`
-    }).join('<br>')
+    return notes
+      .map((item) => {
+        if (typeof item === 'string') return item
+        const title = item.version ? `<strong>${item.version}</strong>` : ''
+        return `${title}${item.note ?? ''}`
+      })
+      .join('<br>')
   }
   return ''
 }
 
 function parseError(error: unknown) {
-  if (error instanceof Error)
-    return error.message
+  if (error instanceof Error) return error.message
   return String(error)
 }
 
@@ -180,9 +178,7 @@ onUnmounted(() => {
 <template>
   <div class="app-shell">
     <main class="panel">
-      <p class="eyebrow">
-        ElectronApp · v{{ appVersion }}
-      </p>
+      <p class="eyebrow">ElectronApp · v{{ appVersion }}</p>
       <h1>Update Control Panel</h1>
       <p class="lede">
         Check GitHub releases, download installers, and upgrade in one click. Keep your device secure and up to date.
@@ -199,9 +195,7 @@ onUnmounted(() => {
       <section class="surface progress-card">
         <header>
           <div>
-            <p class="muted">
-              Target Version
-            </p>
+            <p class="muted">Target Version</p>
             <p class="version">
               {{ highlightVersion }}
             </p>
@@ -224,12 +218,8 @@ onUnmounted(() => {
         <button class="btn primary" :disabled="isChecking" @click="handleCheck">
           {{ isChecking ? 'Checking...' : 'Check Now' }}
         </button>
-        <button class="btn outline" :disabled="!canInstall" @click="handleInstall">
-          Install Now
-        </button>
-        <button class="btn subtle" @click="handleShowLogs">
-          View Logs
-        </button>
+        <button class="btn outline" :disabled="!canInstall" @click="handleInstall">Install Now</button>
+        <button class="btn subtle" @click="handleShowLogs">View Logs</button>
       </section>
 
       <section v-if="releaseNotes" class="surface notes">
@@ -239,9 +229,7 @@ onUnmounted(() => {
         <article v-html="releaseNotes" />
       </section>
 
-      <p v-if="lastError" class="error-chip">
-        ⚠️ {{ lastError }}
-      </p>
+      <p v-if="lastError" class="error-chip">⚠️ {{ lastError }}</p>
     </main>
 
     <aside class="meta-panel surface">
@@ -254,9 +242,7 @@ onUnmounted(() => {
           </div>
         </li>
       </ul>
-      <p v-else class="timeline__placeholder">
-        Awaiting first check...
-      </p>
+      <p v-else class="timeline__placeholder">Awaiting first check...</p>
     </aside>
   </div>
 </template>
